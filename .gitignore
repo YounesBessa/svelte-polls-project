@@ -2,3 +2,12 @@
 /public/build/
 
 .DS_Store
+
+# Local env, dependencies and OS files
+Thumbs.db
+*.log
+.env.local
+.env.*.local
+.env
+.env.production
+.env.development
