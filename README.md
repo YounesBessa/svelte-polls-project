@@ -1,33 +1,64 @@
 # Poll Ninja (svelte-polls-project)
 
-A small polling app, originally made with Svelte 3 and now upgraded to Svelte 5. **I built it in December 2022 while following The Net Ninja's Svelte tutorial series** (the "Poll Ninja" project at the end of the course) to learn Svelte. It is a learning exercise.
+A small polling app: create two-answer polls, vote by clicking an answer and watch the result bars animate.
+
+<!-- DEMO: https://... -->
+
+![Screenshot](docs/screenshots/main.png)
+
+> Personal learning project (December 2022), built while following The Net Ninja's Svelte tutorial series ("Poll Ninja"), since upgraded to Svelte 5.
 
 ## Features
 
-- Create a poll with a question and two answers. The form is validated: the question needs at least 5 characters and both answers are required.
-- Vote by clicking an answer. The vote count and percentage bars update with a tweened animation (`Tween` from `svelte/motion`).
-- Delete polls. The list animates with `fade`, `scale` and `flip`.
-- Tabs switch between "Current Polls" and "Add New Poll".
-- State lives in a Svelte writable store (`src/stores/PollStore.js`). It is in-memory only, so polls reset on reload.
+- Create a poll with a question and two answers, with inline validation (question of 5+ characters, both answers required).
+- Vote by clicking an answer; percentages and vote counts update with an animated bar.
+- Delete polls (animated list); an empty state invites you to create the first one.
+- Polls are saved in the browser (localStorage), so they survive a reload; "Reset sample polls" brings back the demo data.
+- Responsive layout (one column on phones) and keyboard-accessible tabs and answers.
 
-## Concepts practised
+| Create a poll | Mobile |
+| --- | --- |
+| ![Create a poll](docs/screenshots/create-poll.png) | ![Mobile](docs/screenshots/mobile.png) |
 
-Components and props, slots, custom events (`createEventDispatcher`), reactive statements (`$:`), stores, transitions and animations, and reusable UI components (`Button`, `Card`, `Tabs`).
+## Tech stack
 
-The code has since been migrated to Svelte 5 syntax: runes (`$state`, `$props`, `$derived`, `$effect`), event attributes (`onclick`, `onsubmit`), snippets (`{@render children()}`) instead of slots, and callback props instead of `createEventDispatcher`.
+**Svelte 5 · Vite 8 · Vitest** (originally Svelte 3 + Rollup from the official template)
 
-## Stack
-
-Svelte 5 · Vite 8 (`@sveltejs/vite-plugin-svelte`). Originally Svelte 3 · Rollup 2 from the official `sveltejs/template`.
-
-## Run it
+## Run it locally
 
 ```bash
 npm install
-npm run dev     # Vite dev server with hot reload at http://localhost:5173
-npm run build   # production bundle in dist/
-npm run preview # serve the built app
-npm run check   # svelte-check
+npm run dev     # http://localhost:5173
 ```
 
-Upgraded in December 2026 to Svelte 5 + Vite 8 with Node 24: `npm install`, `npm run build` and `npm run check` succeed with no errors or warnings, and `npm audit` reports 0 vulnerabilities.
+`npm test` runs the unit tests, `npm run check` runs svelte-check, `npm run build` writes the static site to `dist/` (ready for any static host such as Cloudflare Pages: build command `npm run build`, output folder `dist`).
+
+## How it works
+
+- `src/lib/polls.js` holds the pure logic (validation, voting, percentages, loading/saving), covered by `src/lib/polls.test.js`.
+- `src/stores/PollStore.js` is a Svelte writable store initialised from localStorage and saved back on every change.
+- Components read the store and call `addPoll`, `votePoll` and `deletePoll`; the bars use `Tween` from `svelte/motion` and the list uses `fade`, `scale` and `flip`.
+- Concepts practised: components and props, snippets, callback props, runes (`$state`, `$props`, `$derived`, `$effect`), stores, transitions and animations.
+
+<details><summary>Project structure</summary>
+
+```
+index.html
+public/                  # global.css, favicon, logo
+src/
+  App.svelte             # header, tabs, list / form, footer
+  components/            # Header, Footer, PollList, PollDetails, CreatePollForm
+  shared/                # Button, Card, Tabs
+  stores/PollStore.js    # persisted store + actions
+  lib/polls.js           # pure poll logic (+ polls.test.js)
+```
+
+</details>
+
+## Notes
+
+- Polls live in each visitor's browser only: there is no server, so votes are not shared between people.
+
+## Team & credits
+
+Built by Younes Bessa following [The Net Ninja's Svelte tutorial](https://www.youtube.com/@NetNinja) (Poll Ninja project and logo).

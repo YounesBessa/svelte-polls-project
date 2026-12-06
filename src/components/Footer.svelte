@@ -1,19 +1,30 @@
+<script>
+  import { resetPolls } from "../stores/PollStore.js";
+</script>
+
 <footer>
-  <div class="copyright">
-    Copyright &copy; 2020 Poll Ninja
-  </div>
+  <p>Polls are saved in this browser. <button type="button" onclick={resetPolls}>Reset sample polls</button></p>
+  <p class="credit">Poll Ninja · built while following The Net Ninja's Svelte course</p>
 </footer>
 
 <style>
   footer {
-    padding: 40px;
+    padding: 24px 20px 32px;
     text-align: center;
-  }
-  .copyright {
-    color: #aaa;
+    color: #999;
     font-size: 14px;
-    display: inline-block;
-    padding: 20px;
-    border-top: 1px solid #ddd;
+  }
+  p {
+    margin: 4px 0;
+  }
+  button {
+    border: 0;
+    background: none;
+    padding: 0;
+    margin: 0;
+    color: #d91b42;
+    font-size: inherit;
+    text-decoration: underline;
+    cursor: pointer;
   }
 </style>
