@@ -1,11 +1,9 @@
 <script>
-  export let type = "primary";
-  export let flat = false;
-  export let inverse = false;
+  let { type = "primary", flat = false, inverse = false, onclick, children } = $props();
 </script>
 
-<button class={type} class:flat={flat} class:inverse={inverse} on:click>
-  <slot></slot>
+<button class={type} class:flat={flat} class:inverse={inverse} {onclick}>
+  {@render children?.()}
 </button>
 
 <style>

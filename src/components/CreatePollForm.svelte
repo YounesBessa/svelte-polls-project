@@ -1,21 +1,21 @@
 <script>
   import PollStore from "../stores/PollStore";
-  import { createEventDispatcher } from "svelte";
   import Button from "../shared/Button.svelte";
 
-  let dispatch = createEventDispatcher();
-  let fields = {
+  let { onadd } = $props();
+  let fields = $state({
     question: "",
     answerA: "",
     answerB: "",
-  };
-  let errors = {
+  });
+  let errors = $state({
     question: "",
     answerA: "",
     answerB: "",
-  };
+  });
   let valid = false;
-  const submitHandler = () => {
+  const submitHandler = (event) => {
+    event.preventDefault();
     valid = true;
     // validate question
     if (fields.question.trim().length < 5) {
@@ -46,12 +46,12 @@
       PollStore.update(currentPolls => {
         return [poll,...currentPolls];
       });
-      dispatch("add");
+      onadd?.();
     }
   };
 </script>
 
-<form on:submit|preventDefault={submitHandler}>
+<form onsubmit={submitHandler}>
   <div class="form-field">
     <label for="question">Poll Question :</label>
     <input type="text" id="question" bind:value={fields.question}/>

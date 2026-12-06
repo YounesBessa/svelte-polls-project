@@ -2,37 +2,37 @@
   import Card from "../shared/Card.svelte";
   import PollStore from "../stores/PollStore";
   import Button from "../shared/Button.svelte";
-  import {tweened} from 'svelte/motion';
+  import { Tween } from 'svelte/motion';
 
-  export let poll = {};
+  let { poll = {} } = $props();
 
   // reactive values
-  $: totalVotes = poll.votesA + poll.votesB;
-  $: percentA = Math.floor((100 / totalVotes) * poll.votesA) || 0;
-  $: percentB = Math.floor((100 / totalVotes) * poll.votesB) || 0;
+  let totalVotes = $derived(poll.votesA + poll.votesB);
+  let percentA = $derived(Math.floor((100 / totalVotes) * poll.votesA) || 0);
+  let percentB = $derived(Math.floor((100 / totalVotes) * poll.votesB) || 0);
 
   // tweened percentages
-  const tweenedA = tweened(0);
-  const tweenedB = tweened(0);
-  $: tweenedA.set(percentA);
-  $: tweenedB.set(percentB);
-  // $: console.log($tweenedA, $tweenedB);
+  const tweenedA = new Tween(0);
+  const tweenedB = new Tween(0);
+  $effect(() => {
+    tweenedA.target = percentA;
+  });
+  $effect(() => {
+    tweenedB.target = percentB;
+  });
   
   // handling votes
   const handleVote = (option, id) => {
-    PollStore.update((currentPolls) => {
-      let copiedPolls = [...currentPolls];
-      let upvotedPoll = copiedPolls.find((poll) => poll.id == id);
-
-      if (option === "a") {
-        upvotedPoll.votesA++;
-      }
-      if (option === "b") {
-        upvotedPoll.votesB++;
-      }
-
-      return copiedPolls;
-    });
+    PollStore.update((currentPolls) =>
+      currentPolls.map((poll) => {
+        if (poll.id != id) return poll;
+        return {
+          ...poll,
+          votesA: option === "a" ? poll.votesA + 1 : poll.votesA,
+          votesB: option === "b" ? poll.votesB + 1 : poll.votesB,
+        };
+      })
+    );
   };
 
   // deleting a poll
@@ -47,16 +47,18 @@
   <div class="poll">
     <h3>{poll.question}</h3>
     <p>Total votes : {totalVotes}</p>
-    <div class="answer" on:click={() => handleVote("a", poll.id)}>
-      <div class="percent percent-a" style="width: {$tweenedA}%;" />
+    <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
+    <div class="answer" onclick={() => handleVote("a", poll.id)}>
+      <div class="percent percent-a" style="width: {tweenedA.current}%;"></div>
       <span>{poll.answerA} ({poll.votesA})</span>
     </div>
-    <div class="answer" on:click={() => handleVote("b", poll.id)}>
-      <div class="percent percent-b" style="width: {$tweenedB}%;" />
+    <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
+    <div class="answer" onclick={() => handleVote("b", poll.id)}>
+      <div class="percent percent-b" style="width: {tweenedB.current}%;"></div>
       <span>{poll.answerB} ({poll.votesB})</span>
     </div>
     <div class="delete">
-      <Button flat={true} on:click={() => handleDelete(poll.id)}>Delete</Button>
+      <Button flat={true} onclick={() => handleDelete(poll.id)}>Delete</Button>
     </div>
   </div>
 </Card>

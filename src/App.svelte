@@ -7,23 +7,23 @@
 
   // tabs
   let items = ["Current Polls", "Add New Poll"];
-  let activeItem = "Current Polls";
-  const tabChange = (event) => {
-    activeItem = event.detail;
+  let activeItem = $state("Current Polls");
+  const tabChange = (item) => {
+    activeItem = item;
   };
 
-	const handleAdd = (event) => {
+	const handleAdd = () => {
 		activeItem = "Current Polls";
 	};
 </script>
 
 <Header />
 <main>
-  <Tabs {activeItem} {items} on:tabChange={tabChange} />
+  <Tabs {activeItem} {items} ontabchange={tabChange} />
   {#if activeItem === "Current Polls"}
     <PollList />
   {:else if activeItem === "Add New Poll"}
-    <CreatePollForm on:add={handleAdd} />
+    <CreatePollForm onadd={handleAdd} />
   {/if}
 </main>
 <Footer />
