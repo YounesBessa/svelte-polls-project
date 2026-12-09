@@ -2,7 +2,7 @@
 
 A small polling app: create two-answer polls, vote by clicking an answer and watch the result bars animate.
 
-<!-- DEMO: https://... -->
+**Live demo:** https://polls.demo.younesbessa.com
 
 ![Screenshot](docs/screenshots/main.png)
 
